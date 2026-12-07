@@ -1238,7 +1238,7 @@ body::before {
                 <span class="star-label">Action</span>
                 <div class="star-content">
                   <ul>
-                    <li><strong>架构底座（一句话）</strong>：自研 Hermes 多Agent框架——三层角色注册 + 意图路由 + 7段任务管线 + 渐进信任护栏 + 自愈降级，配本地RAG（GTE-large 1024维 + 关键词混合检索，约7000知识chunk）与跨session记忆，支撑上层能力稳定编排。<span style="color:var(--text-muted)">（架构为手段，重点在下方渗透率与提效）</span></li>
+                    <li><strong>架构底座（一句话）</strong>：自研 Hermes 多Agent框架——三层角色注册 + 意图路由 + 7段任务管线 + 渐进信任护栏 + 自愈降级，配本地图谱 RAG（图谱 + 关键词混合检索，约7000知识chunk）与跨session记忆，支撑上层能力稳定编排。<span style="color:var(--text-muted)">（架构为手段，重点在下方渗透率与提效）</span></li>
                     <li><strong>线上平台 + 频道机器人</strong>：把多Agent能力产品化为线上平台「盒马AI运营中心」——对话入口按意图自动路由到数据查询、周报分析、Badcase诊断、笔单价归因等能力，直接输出图表与结构化报告；配套知识库、技能、连接器、产物四大模块，对话中可"/"调用技能、"@"引用知识库，并承载自动化配置、单量预测、业务预测、流量图谱、搜索监控等业务专题页。同一套Agent同时以频道机器人形态进驻业务群，业务同学不离开日常沟通动线即可使用。</li>
                     <li><strong>继承业务工具 & 本体论知识库</strong>：Agent直接继承业务内已有工具（ODPS取数、搜索后台配置、白盒诊断、钉钉/语雀/Hippo等，以技能与连接器形式接入），并以本体论方式组织业务知识（业务对象、指标口径及其关系），让Agent在统一的业务语义下理解问题、调用工具。</li>
                     <li><strong>对话驱动的持续进化</strong>：Agent会在不同用户的对话中持续进化——真实使用中的问题与反馈不断回流为Agent的知识与能力，平台越用越懂业务。</li>
@@ -1289,7 +1289,7 @@ body::before {
                               <div class="arch-main">
                                 <div class="arch-row">
                                   <div class="arch-item"><div class="n">本体</div><div class="s">业务对象、指标口径和它们的关系</div></div>
-                                  <div class="arch-item"><div class="n">知识库</div><div class="s">本地 RAG：GTE-large + 关键词混合检索，约 7000 条</div></div>
+                                  <div class="arch-item"><div class="n">知识库</div><div class="s">本地图谱 RAG：图谱 + 关键词混合检索，约 7000 条</div></div>
                                   <div class="arch-item"><div class="n">Skills</div><div class="s">128 个技能模块，覆盖 10 大能力域</div></div>
                                   <div class="arch-item"><div class="n">跨 session 记忆</div><div class="s">对话里的问题和反馈回流，越用越懂业务</div></div>
                                 </div>
