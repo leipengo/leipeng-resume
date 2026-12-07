@@ -744,33 +744,106 @@ body::before {
 @media (max-width: 768px) {
   .cap-grid { grid-template-columns: 1fr; }
 }
-/* Efficiency comparison table */
-.eff-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.85rem;
-  margin: 8px 0 4px;
-}
-.eff-table th, .eff-table td {
-  text-align: left;
-  padding: 9px 10px;
-  border-bottom: 1px solid var(--border);
-}
-.eff-table th {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  font-weight: 600;
-  background: rgba(148,163,184,0.04);
-}
-.eff-table td { color: var(--text-dim); }
-.eff-table td strong { color: var(--text); }
-.eff-before { color: var(--text-muted); }
-.eff-after { color: var(--green); font-weight: 600; }
-.eff-gain { color: var(--cyan); font-weight: 700; white-space: nowrap; }
 @media (max-width: 768px) {
   .stat-grid { grid-template-columns: repeat(2, 1fr); }
-  .eff-table { font-size: 0.78rem; }
-  .eff-table th, .eff-table td { padding: 7px 6px; }
+}
+
+/* 架构全景：盒马AI运营中心六层架构图（职责一 ACTION 里的一条）。
+   颜色全部取页面变量：网页上是深色，打印时随 @media print 的变量换成浅色。
+   尺寸用 em，网页基准 13px，打印基准 7.8pt（见 Print Styles）。 */
+.arch-fig { font-size: 13px; line-height: 1.45; color: var(--text-dim); margin: 10px 0 4px -16px; }
+.arch-blk { border: 1px solid var(--border); border-radius: 0.6em; background: rgba(148,163,184,0.04); overflow: hidden; }
+.arch-top { border-color: rgba(251,146,60,0.45); }
+.arch-band { display: grid; grid-template-columns: 7.7em minmax(0, 1fr); }
+.arch-band + .arch-band { border-top: 1px solid var(--border); }
+.arch-lab { display: flex; flex-direction: column; justify-content: center; gap: 0.15em; padding: 0.6em 0.4em 0.6em 0.9em; background: rgba(148,163,184,0.06); }
+.arch-lab .n { color: var(--text); font-size: 1.41em; font-weight: 700; line-height: 1.25; }
+.arch-lab .s { color: var(--text-muted); font-size: 1em; line-height: 1.35; }
+.arch-top .arch-lab { background: rgba(251,146,60,0.08); box-shadow: inset 3px 0 0 var(--orange); }
+.arch-main { min-width: 0; padding: 0.7em 0.9em 0.65em; }
+.arch-row { display: flex; gap: 0.55em; }
+.arch-note { margin-top: 0.5em; padding-top: 0.45em; border-top: 1px dashed var(--border); color: var(--text-muted); line-height: 1.45; }
+.arch-note b { color: var(--text); font-weight: 600; margin-right: 0.5em; }
+.arch-item { flex: 1 1 0; min-width: 0; padding: 0.55em 0.75em; border: 1px solid var(--border); border-radius: 0.5em; background: rgba(148,163,184,0.06); }
+.arch-item .n { color: var(--text); font-size: 1.15em; font-weight: 700; line-height: 1.35; }
+.arch-item .s { color: var(--text-muted); line-height: 1.4; }
+.arch-item.w2 { flex-grow: 1.6; }
+.arch-hub { flex-grow: 1.35; border-color: rgba(251,146,60,0.45); background: rgba(251,146,60,0.08); }
+.arch-tag { display: inline-block; margin-left: 0.45em; padding: 0 0.45em; border-radius: 0.3em; background: var(--orange); color: var(--bg); font-size: 0.78em; font-weight: 600; line-height: 1.5; vertical-align: 0.12em; }
+.arch-links { flex: 1.15 1 0; display: flex; flex-direction: column; justify-content: center; gap: 0.6em; min-width: 0; }
+.arch-lk { font-size: 0.97em; line-height: 1.2; text-align: center; white-space: nowrap; }
+.arch-lk i { display: block; position: relative; height: 1.5px; margin: 0.3em 0.5em 0; background: currentColor; }
+.arch-lk i::after { content: ""; position: absolute; top: -3px; border-style: solid; }
+.arch-lk.sense { color: var(--cyan); }
+.arch-lk.sense i::after { left: -4px; border-width: 3.5px 5px 3.5px 0; border-color: transparent currentColor transparent transparent; }
+.arch-lk.decide { color: var(--orange); }
+.arch-lk.decide i::after { right: -4px; border-width: 3.5px 0 3.5px 5px; border-color: transparent transparent transparent currentColor; }
+.arch-gut { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2em 2.8em; padding: 0.4em 0; font-size: 0.99em; color: var(--text-muted); }
+.arch-fl { display: inline-flex; align-items: center; gap: 0.5em; }
+.arch-fl b { font-weight: 700; margin-right: 0.5em; }
+.arch-fl.sense b, .arch-fl.sense .arch-va { color: var(--cyan); }
+.arch-fl.decide b, .arch-fl.decide .arch-va { color: var(--orange); }
+.arch-va { position: relative; flex: none; width: 1.5px; height: 1.4em; background: currentColor; }
+.arch-va::after { content: ""; position: absolute; left: 50%; transform: translateX(-50%); border-style: solid; }
+.arch-fl.up .arch-va::after { top: -1px; border-width: 0 3.5px 5px; border-color: transparent transparent currentColor; }
+.arch-fl.down .arch-va::after { bottom: -1px; border-width: 5px 3.5px 0; border-color: currentColor transparent transparent; }
+.arch-biz { display: flex; flex: 3 1 0; flex-direction: column; min-width: 0; }
+.arch-biz.g2 { flex-grow: 2.2; }
+.arch-beam { padding: 0.3em 0.6em; border-radius: 0.35em; background: var(--text); color: var(--bg); font-size: 1.1em; font-weight: 700; line-height: 1.3; white-space: nowrap; }
+.arch-pils { display: flex; gap: 0.3em; padding: 0 0.35em; }
+.arch-pil { flex: 1 1 0; min-width: 0; padding: 0.4em 0.1em 0.35em; border: 1px solid var(--border); border-top: 0; border-radius: 0 0 0.35em 0.35em; background: rgba(148,163,184,0.06); color: var(--text-dim); line-height: 1.3; text-align: center; }
+.arch-base { display: grid; grid-template-columns: 1.8em minmax(0, 1fr); }
+.arch-rail { display: flex; align-items: center; justify-content: center; gap: 0.8em; border: 1px solid var(--border); border-right: 0; border-radius: 0.6em 0 0 0.6em; background: rgba(148,163,184,0.1); color: var(--text-muted); font-size: 0.96em; letter-spacing: 0.2em; writing-mode: vertical-rl; }
+.arch-rail b { color: var(--text); font-weight: 700; }
+.arch-base .arch-blk { border-radius: 0 0.6em 0.6em 0; }
+.arch-base .arch-band:nth-child(2) .arch-lab { background: rgba(148,163,184,0.09); }
+.arch-base .arch-band:nth-child(3) .arch-lab { background: rgba(148,163,184,0.12); }
+.arch-base .arch-band:nth-child(4) .arch-lab { background: rgba(148,163,184,0.15); }
+.arch-tile { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 0.25em; padding: 0.7em 0.1em 0.6em; border: 1px solid var(--border); border-radius: 0.5em; background: rgba(148,163,184,0.06); color: var(--text); font-size: 1.03em; font-weight: 700; line-height: 1.25; text-align: center; white-space: nowrap; }
+.arch-tile svg { width: 1.5em; height: 1.5em; color: var(--text-muted); }
+.arch-tile.more { border-style: dashed; background: transparent; color: var(--text-muted); font-weight: 400; }
+.arch-svc { position: relative; padding-right: 1.7em; }
+.arch-svc svg { position: absolute; top: 0.6em; right: 0.5em; width: 1em; height: 1em; color: var(--text-muted); }
+.arch-paths { margin-top: 1em; padding: 0.75em 0.9em 0.9em; border: 1px solid var(--border); border-radius: 0.6em; background: rgba(148,163,184,0.04); }
+.arch-paths-h { margin-bottom: 0.6em; color: var(--text); font-size: 1.15em; font-weight: 700; }
+.arch-path { display: grid; grid-template-columns: 6.9em minmax(0, 1fr); align-items: center; gap: 0.65em; }
+.arch-path + .arch-path { margin-top: 0.65em; }
+.arch-pt { display: flex; flex-direction: column; gap: 0.1em; padding: 0.35em 0 0.35em 0.6em; border-left: 3px solid var(--cyan); }
+.arch-pt b { color: var(--cyan); font-size: 1.15em; line-height: 1.2; }
+.arch-pt span { color: var(--text-muted); font-size: 0.94em; line-height: 1.25; }
+.arch-path.decide .arch-pt { border-left-color: var(--orange); }
+.arch-path.decide .arch-pt b { color: var(--orange); }
+.arch-path.evo .arch-pt { border-left-style: dashed; }
+.arch-chain { display: flex; align-items: stretch; min-width: 0; }
+.arch-ch { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 0.5em 0.4em; border-radius: 0.45em; background: rgba(34,211,238,0.08); color: var(--text-dim); font-size: 0.97em; line-height: 1.35; text-align: center; }
+.arch-path.decide .arch-ch { background: rgba(251,146,60,0.09); }
+.arch-path.evo .arch-ch { background: transparent; outline: 1px dashed rgba(34,211,238,0.5); outline-offset: -1px; }
+.arch-ar { flex: none; display: flex; align-items: center; justify-content: center; width: 1.15em; color: var(--text-muted); font-size: 0.97em; }
+/* 职责一的展开区放了架构图，展开高度放宽 */
+.star-collapsible.expanded.star-collapsible-tall { max-height: 9000px; }
+@media screen and (max-width: 768px) {
+  .arch-fig { margin-left: -8px; }
+  .arch-band { grid-template-columns: minmax(0, 1fr); }
+  .arch-lab { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; gap: 0.15em 0.7em; padding: 0.55em 0.8em; }
+  .arch-lab .s br { display: none; }
+  .arch-top .arch-lab { box-shadow: inset 0 3px 0 var(--orange); }
+  .arch-row { flex-wrap: wrap; }
+  .arch-item { flex-basis: 45%; }
+  .arch-top .arch-row > * { flex-basis: 100%; }
+  .arch-lk { text-align: left; white-space: normal; }
+  .arch-lk i { display: none; }
+  .arch-lk.sense::before { content: "\2191\00a0"; }
+  .arch-lk.decide::before { content: "\2193\00a0"; }
+  .arch-biz, .arch-biz.g2 { flex: 1 1 100%; margin-bottom: 0.3em; }
+  .arch-tile { flex-basis: 22%; }
+  .arch-gut { justify-content: flex-start; padding-left: 0.4em; }
+  .arch-base { grid-template-columns: minmax(0, 1fr); }
+  .arch-rail { justify-content: flex-start; padding: 0.35em 0.8em; border-right: 1px solid var(--border); border-bottom: 0; border-radius: 0.6em 0.6em 0 0; letter-spacing: 0.05em; writing-mode: horizontal-tb; }
+  .arch-base .arch-blk { border-radius: 0 0 0.6em 0.6em; }
+  .arch-path { grid-template-columns: minmax(0, 1fr); gap: 0.35em; }
+  .arch-pt { flex-direction: row; align-items: baseline; gap: 0.6em; }
+  .arch-chain { flex-direction: column; }
+  .arch-ar { width: auto; height: 1.2em; transform: rotate(90deg); }
 }
 
 /* Metric Pills */
@@ -1014,9 +1087,8 @@ body::before {
   .stat-grid { break-inside: avoid; page-break-inside: avoid; }
   .stat-card { break-inside: avoid; page-break-inside: avoid; }
   .cap-item { break-inside: avoid; page-break-inside: avoid; }
-  .eff-table { break-inside: auto; page-break-inside: auto; }
-  .eff-table tr { break-inside: avoid; page-break-inside: avoid; }
-  .eff-table thead { display: table-header-group; }
+  .arch-fig { font-size: 7.8pt; margin-top: 9pt; }
+  .arch-li { break-inside: avoid; page-break-inside: avoid; }
   .star-content ul li { break-inside: avoid; page-break-inside: avoid; }
   .role-title { break-after: avoid; page-break-after: avoid; }
   .job-header { break-inside: avoid; page-break-inside: avoid; break-after: avoid; page-break-after: avoid; }
@@ -1155,7 +1227,7 @@ body::before {
                 搜索运营团队日常被大量重复性工作占据——ODPS取数、异动归因、badcase排查、周月报、图文配置等，人效瓶颈明显；运营知识散落个人经验，口径不一、路径不可复制；AI能力若只停留在个人工具，也难以规模化覆盖更多业务同学。
               </div>
             </div>
-            <div class="star-collapsible expanded" data-default-expanded="true">
+            <div class="star-collapsible expanded star-collapsible-tall" data-default-expanded="true">
               <div class="star-item star-t">
                 <span class="star-label">Task</span>
                 <div class="star-content">
@@ -1170,6 +1242,117 @@ body::before {
                     <li><strong>线上平台 + 频道机器人</strong>：把多Agent能力产品化为线上平台「盒马AI运营中心」——对话入口按意图自动路由到数据查询、周报分析、Badcase诊断、笔单价归因等能力，直接输出图表与结构化报告；配套知识库、技能、连接器、产物四大模块，对话中可"/"调用技能、"@"引用知识库，并承载自动化配置、单量预测、业务预测、流量图谱、搜索监控等业务专题页。同一套Agent同时以频道机器人形态进驻业务群，业务同学不离开日常沟通动线即可使用。</li>
                     <li><strong>继承业务工具 & 本体论知识库</strong>：Agent直接继承业务内已有工具（ODPS取数、搜索后台配置、白盒诊断、钉钉/语雀/Hippo等，以技能与连接器形式接入），并以本体论方式组织业务知识（业务对象、指标口径及其关系），让Agent在统一的业务语义下理解问题、调用工具。</li>
                     <li><strong>对话驱动的持续进化</strong>：Agent会在不同用户的对话中持续进化——真实使用中的问题与反馈不断回流为Agent的知识与能力，平台越用越懂业务。</li>
+                    <li class="arch-li"><strong>架构全景（盒马AI运营中心 · 六层架构）</strong>：业务同学在线上平台和钉钉群里一句话办事，异动和报告由 AI 主动推上来；每个业务域由一组 agent 支撑，所有 agent 共用知识、工具、连接、框架四层底座。
+                      <div class="arch-fig">
+                        <div class="arch-blk arch-top">
+                          <div class="arch-band">
+                            <div class="arch-lab"><div class="n">入口层</div><div class="s">感知异动<br>一句话办事</div></div>
+                            <div class="arch-main">
+                              <div class="arch-row">
+                                <div class="arch-item"><div class="n">业务同学</div><div class="s">产品、运营和品类部门</div></div>
+                                <div class="arch-links">
+                                  <div class="arch-lk sense">主动推送：异动告警、周月报、归因<i aria-hidden="true"></i></div>
+                                  <div class="arch-lk decide">一句话办事：/ 调技能，@ 引知识库<i aria-hidden="true"></i></div>
+                                </div>
+                                <div class="arch-item arch-hub"><div class="n">盒马AI运营中心<span class="arch-tag">统一入口</span></div><div class="s">线上平台 + 钉钉频道机器人，按意图路由</div></div>
+                              </div>
+                              <div class="arch-note"><b>四轨触达</b>平台对话、钉钉群 @机器人、qoder_cron 周期巡检、Dashboard 阈值告警，AI 嵌进日常动线</div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="arch-gut">
+                          <span class="arch-fl sense up"><span class="arch-va" aria-hidden="true"></span><span><b>感知</b>各业务域的异动、报告、归因结论主动推上来</span></span>
+                          <span class="arch-fl decide down"><span class="arch-va" aria-hidden="true"></span><span><b>决策</b>按意图路由到对应业务域的 agent</span></span>
+                        </div>
+                        <div class="arch-blk">
+                          <div class="arch-band">
+                            <div class="arch-lab"><div class="n">业务层</div><div class="s">一个业务域<br>一组 agent</div></div>
+                            <div class="arch-main">
+                              <div class="arch-row">
+                                <div class="arch-biz"><div class="arch-beam">搜索质量</div><div class="arch-pils"><div class="arch-pil">搜索<br>排查</div><div class="arch-pil">异动<br>监控</div><div class="arch-pil">结果<br>测评</div></div></div>
+                                <div class="arch-biz"><div class="arch-beam">经营分析</div><div class="arch-pils"><div class="arch-pil">一句话<br>取数</div><div class="arch-pil">周报<br>月报</div><div class="arch-pil">笔单价<br>归因</div></div></div>
+                                <div class="arch-biz"><div class="arch-beam">配置审核</div><div class="arch-pils"><div class="arch-pil">图文<br>配置</div><div class="arch-pil">图文<br>审核</div><div class="arch-pil">评价<br>加精</div></div></div>
+                                <div class="arch-biz g2"><div class="arch-beam">产品设计</div><div class="arch-pils"><div class="arch-pil">高保真<br>原型</div><div class="arch-pil">图生<br>代码</div></div></div>
+                              </div>
+                              <div class="arch-note"><b>agent 之间自动协作</b>如 search-expert 诊断完交给 config-executor 出方案；另有单量预测、流量图谱专题页</div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="arch-gut">
+                          <span class="arch-fl down"><span class="arch-va" aria-hidden="true"></span><span>所有业务域的 agent 调用同一套底座</span></span>
+                        </div>
+                        <div class="arch-base">
+                          <div class="arch-rail"><b>共用底座</b><span>技能打包，跨团队复制</span></div>
+                          <div class="arch-blk">
+                            <div class="arch-band">
+                              <div class="arch-lab"><div class="n">知识层</div><div class="s">沉淀业务知识</div></div>
+                              <div class="arch-main">
+                                <div class="arch-row">
+                                  <div class="arch-item"><div class="n">本体</div><div class="s">业务对象、指标口径和它们的关系</div></div>
+                                  <div class="arch-item"><div class="n">知识库</div><div class="s">本地 RAG：GTE-large + 关键词混合检索，约 7000 条</div></div>
+                                  <div class="arch-item"><div class="n">Skills</div><div class="s">128 个技能模块，覆盖 10 大能力域</div></div>
+                                  <div class="arch-item"><div class="n">跨 session 记忆</div><div class="s">对话里的问题和反馈回流，越用越懂业务</div></div>
+                                </div>
+                                <div class="arch-note"><b>统一业务语义</b>agent 在同一套口径下理解问题、调用工具，运营经验第一次能被复制</div>
+                              </div>
+                            </div>
+                            <div class="arch-band">
+                              <div class="arch-lab"><div class="n">工具层</div><div class="s">接入已有<br>业务工具</div></div>
+                              <div class="arch-main">
+                                <div class="arch-row">
+                                  <div class="arch-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.55 3.13 2.8 7 2.8s7-1.25 7-2.8V6"/><path d="M5 12c0 1.55 3.13 2.8 7 2.8s7-1.25 7-2.8"/></svg>一句话取数</div>
+                                  <div class="arch-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h9.5M18.5 7.5H20M4 16.5h3.5M12.5 16.5H20"/><circle cx="16" cy="7.5" r="2.4"/><circle cx="10" cy="16.5" r="2.4"/></svg>后台配置</div>
+                                  <div class="arch-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/><path d="M6.8 10.8h1.9l1.1-2.3 1.6 4.4 1.1-2.1h1.7"/></svg>白盒诊断</div>
+                                  <div class="arch-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>识图审核</div>
+                                  <div class="arch-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8l2.5 5.1 5.6.8-4.05 3.95.95 5.6L12 16.6l-5 2.65.95-5.6L3.9 9.7l5.6-.8z"/></svg>LLM 打分</div>
+                                  <div class="arch-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M8.5 16v-4.5M12.5 16V8M16.5 16v-6"/></svg>出图成稿</div>
+                                  <div class="arch-tile more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>更多技能</div>
+                                </div>
+                                <div class="arch-note"><b>继承已有工具</b>ODPS 取数、搜索后台配置、白盒诊断等原有工具，以技能和连接器形式接入</div>
+                              </div>
+                            </div>
+                            <div class="arch-band">
+                              <div class="arch-lab"><div class="n">连接层</div><div class="s">打通数据<br>和系统</div></div>
+                              <div class="arch-main">
+                                <div class="arch-row">
+                                  <div class="arch-item arch-svc"><div class="n">ODPS</div><div class="s">MaxCompute，取数和归因的数据</div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></div>
+                                  <div class="arch-item arch-svc"><div class="n">盒马后台</div><div class="s">搜索后台的同义词、图文、类目</div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></div>
+                                  <div class="arch-item arch-svc"><div class="n">协同平台</div><div class="s">钉钉、语雀、Hippo 和 MCP</div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></div>
+                                  <div class="arch-item arch-svc"><div class="n">浏览器自动化</div><div class="s">复用登录态，iPhone 镜像巡检</div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></div>
+                                </div>
+                                <div class="arch-note"><b>写操作先预览</b>图文配置先预览再一键落库；审核只把驳回项和待定项交给人复核</div>
+                              </div>
+                            </div>
+                            <div class="arch-band">
+                              <div class="arch-lab"><div class="n">框架层</div><div class="s">自研多 Agent<br>框架</div></div>
+                              <div class="arch-main">
+                                <div class="arch-row">
+                                  <div class="arch-item w2"><div class="n">Hermes 多 Agent 框架</div><div class="s">三层角色注册 · 意图路由 · 7 段任务管线</div></div>
+                                  <div class="arch-item"><div class="n">护栏与自愈</div><div class="s">渐进信任护栏 · 自愈降级</div></div>
+                                  <div class="arch-item"><div class="n">eval 闭环</div><div class="s">每次任务后自动评分，追踪质量趋势</div></div>
+                                </div>
+                                <div class="arch-note"><b>架构是手段</b>重点在渗透率：日常重复工作 AI 渗透率 85%+，核心场景提效 10～24 倍</div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="arch-paths">
+                          <div class="arch-paths-h">三条链路怎么穿过这六层</div>
+                          <div class="arch-path">
+                            <div class="arch-pt"><b>感知</b><span>异动怎么上来</span></div>
+                            <div class="arch-chain"><div class="arch-ch">qoder_cron 巡检<br>从 ODPS 取数</div><div class="arch-ar" aria-hidden="true">→</div><div class="arch-ch">白盒诊断<br>查 trace 和召回</div><div class="arch-ar" aria-hidden="true">→</div><div class="arch-ch">按规则归到<br>四类根因</div><div class="arch-ar" aria-hidden="true">→</div><div class="arch-ch">异动监控 agent<br>出诊断报告</div><div class="arch-ar" aria-hidden="true">→</div><div class="arch-ch">推到钉钉群<br>Dashboard 告警</div></div>
+                          </div>
+                          <div class="arch-path decide">
+                            <div class="arch-pt"><b>决策</b><span>指令怎么下去</span></div>
+                            <div class="arch-chain"><div class="arch-ch">钉钉群 @机器人<br>一句话下指令</div><div class="arch-ar" aria-hidden="true">→</div><div class="arch-ch">路由到图文配置<br>agent 拆任务</div><div class="arch-ar" aria-hidden="true">→</div><div class="arch-ch">按本体召回<br>该配的分类</div><div class="arch-ar" aria-hidden="true">→</div><div class="arch-ch">先出预览<br>确认后一键落库</div><div class="arch-ar" aria-hidden="true">→</div><div class="arch-ch">写进盒马后台<br>结果回到群里</div></div>
+                          </div>
+                          <div class="arch-path evo">
+                            <div class="arch-pt"><b>进化</b><span>越用越懂业务</span></div>
+                            <div class="arch-chain"><div class="arch-ch">search-expert<br>诊断 badcase</div><div class="arch-ar" aria-hidden="true">→</div><div class="arch-ch">config-executor<br>出修复方案</div><div class="arch-ar" aria-hidden="true">→</div><div class="arch-ch">eval 自动打分<br>低分环节改进</div><div class="arch-ar" aria-hidden="true">→</div><div class="arch-ch">反馈回流进<br>知识库和记忆</div><div class="arch-ar" aria-hidden="true">→</div><div class="arch-ch">同类排查<br>2 小时 → 5 分钟</div></div>
+                          </div>
+                        </div>
+                      </div>
+                    </li>
                     <li><strong>10大能力域 × 128 技能矩阵</strong>：把运营全流程拆成可被Agent执行的原子能力——数据跑数（ODPS/MaxCompute自动取数）、报告一键生成（笔单周报/品类月报/百货餐饮烘焙RTH）、搜索排查（badcase诊断/trace分析/相关性打分）、图文配置（后台驱动/预览/一键落库）、文档生产（HTML/PDF/DOCX/PPTX/XLSX）、数据可视化（麦肯锡风/Mermaid/Excalidraw）、平台联通（钉钉/语雀/Hippo/盒马后台/MCP）、浏览器自动化（复用登录态/iPhone镜像巡检）、智能记忆、多Agent编排（任务分派/评估闭环）。</li>
                     <li><strong>渗透方式</strong>：线上平台对话 + 钉钉群 @机器人即触发（Stream双向对话）+ qoder_cron 周期巡检 + Dashboard 阈值告警四轨触达，让 AI 嵌入团队日常动线，而非独立工具；配套3个开箱即用 Plugin + .skill 打包方案，支持跨团队复制。</li>
                     <li><strong>内容审核自动化</strong>：把重人工的审核环节AI化——①<strong>商品图文单据审核</strong>（主图/文描图双通道识图，VLM主观视觉判定 + OCR硬检测，对照19条规则库逐条判定，输出整单"通过/驳回+定位到规则的原因"）；②<strong>商品评价审核与加精</strong>（从底表/钉钉表格批量拉取在线评价，按精选评价标准做初筛→文案→图片→决策四步判断，输出"是否建议加精+原因标签+是否需人工复核"，结果回写钉钉表格；批量巡检定位评价badcase与加精机会）。人工从"逐张/逐条看"转为"只复核驳回项与待定项"。</li>
@@ -1177,23 +1360,6 @@ body::before {
                     <li><strong>搜索结果自动测评</strong>：搭建搜索质量自动评测体系——自动构建覆盖精准/泛化/场景/属性各类query的测试集，用 <strong>LLM-as-a-Judge</strong> 对结果自动打分（相关性/首位命中/无结果/召回），快速定位精搜/泛搜/笔记检索的无点原因；配 Agent 输出 eval 闭环，每次任务后自动评分、追踪质量趋势、识别低分环节触发改进，把"搜得准不准"从人工抽检的主观感受变成可量化、可回归的指标。</li>
                     <li><strong>A/B 实验方案分析</strong>：建立从实验设计到结果可信度审查的标准方法——SRM 样本比失衡检测、统计显著性、护栏指标（guardrail）联审，回答"策略到底是不是真涨了"，避免把噪声/季节波动当增量，为搜索/运营策略上线效果兜底。</li>
                   </ul>
-                </div>
-              </div>
-              <div class="star-item star-a">
-                <span class="star-label">提效对照</span>
-                <div class="star-content">
-                  <table class="eff-table">
-                    <tr><th>运营场景</th><th>AI前</th><th>AI后</th><th>提效</th></tr>
-                    <tr><td><strong>搜索badcase排查</strong></td><td class="eff-before">人工 2小时</td><td class="eff-after">5分钟自动全链路根因+修复建议</td><td class="eff-gain">≈24x</td></tr>
-                    <tr><td><strong>品类周报/月报</strong></td><td class="eff-before">人工 半天</td><td class="eff-after">一键生成含趋势图+归因瀑布图并推送</td><td class="eff-gain">≈10x</td></tr>
-                    <tr><td><strong>query异动监控</strong></td><td class="eff-before">人工零散抽查</td><td class="eff-after">日均扫6300+词、自动归因273异动词</td><td class="eff-gain">全自动</td></tr>
-                    <tr><td><strong>图文分类配置</strong></td><td class="eff-before">人工逐条配</td><td class="eff-after">召回→预览→后台落库Agent驱动</td><td class="eff-gain">分钟级</td></tr>
-                    <tr><td><strong>数据取数分析</strong></td><td class="eff-before">写SQL+跑+整理</td><td class="eff-after">自然语言→自动取数归因出图</td><td class="eff-gain">日均20+次</td></tr>
-                    <tr><td><strong>商品图文审核</strong></td><td class="eff-before">人工逐张看图核规则</td><td class="eff-after">VLM+OCR双通道对照19条规则出整单结论</td><td class="eff-gain">秒级/单</td></tr>
-                    <tr><td><strong>评价加精审核</strong></td><td class="eff-before">人工逐条读评价</td><td class="eff-after">批量巡检自动打标+定位加精机会</td><td class="eff-gain">批量自动</td></tr>
-                    <tr><td><strong>产品原型/UI稿</strong></td><td class="eff-before">排期等设计/前端</td><td class="eff-after">AI直出高保真原型+图生代码可交互Demo</td><td class="eff-gain">分钟级</td></tr>
-                    <tr><td><strong>搜索/RAG质量测评</strong></td><td class="eff-before">人工抽检打分</td><td class="eff-after">LLM-as-Judge多维自动打分+趋势追踪</td><td class="eff-gain">可量化回归</td></tr>
-                  </table>
                 </div>
               </div>
             </div>
