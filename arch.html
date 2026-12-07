@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>盒马 AI 运营中心 · 六层架构</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+:root {
+  /* 版式：自上而下的六层堆叠图，和虎一版同一套。入口层、业务层各自成块，下面四层连成一块共用底座。
+     内容全部来自简历里「盒马AI运营中心」这段。暖色只表示“下指令”，冷色只表示“感知”，其余都是中性色。 */
+  --bg: #eef1f5;
+  --surface: #ffffff;
+  --ink: #18222d;
+  --muted: #5a6877;
+  --line: #d3dae2;
+  --decide: #c2410c;
+  --sense: #0b7285;
+  --sunken: color-mix(in srgb, var(--ink) 4%, var(--surface));
+  --font-body: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e151d;
+    --surface: #17212c;
+    --ink: #e7edf3;
+    --muted: #93a2b2;
+    --line: #2c3a49;
+    --decide: #ff9a4d;
+    --sense: #45c7d9;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e151d;
+  --surface: #17212c;
+  --ink: #e7edf3;
+  --muted: #93a2b2;
+  --line: #2c3a49;
+  --decide: #ff9a4d;
+  --sense: #45c7d9;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-x: clip;
+}
+.load-note { max-width: 40em; margin: 18vh auto 0; padding: 0 16px; color: var(--muted); }
+
+.arch {
+  --flow: var(--muted);
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 24px clamp(16px, 3vw, 40px) 36px;
+}
+.arch.mode-sense { --flow: var(--sense); }
+.arch.mode-decide { --flow: var(--decide); }
+.arch.mode-trace { --flow: var(--sense); }
+.mono { font-family: var(--font-mono); letter-spacing: -0.01em; }
+
+/* 标题区 */
+.head-text { flex: 1 1 420px; min-width: 0; }
+.arch h1.ant-typography {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(24px, 2.4vw, 30px);
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.arch .lead.ant-typography {
+  max-width: 46em;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.arch .lead.ant-typography > span { display: inline-block; }
+.modes { max-width: 100%; overflow-x: auto; }
+
+/* 核心数字：简历里平台上线后的结果 */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1px;
+  margin: 16px 0 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--line);
+}
+.kpi { min-width: 0; padding: 10px 16px 11px; background: var(--surface); }
+.arch .kpi .ant-statistic-title { margin-bottom: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.arch .kpi .ant-statistic-content {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.arch .kpi .ant-statistic-content-suffix { margin-inline-start: 1px; font-size: 17px; }
+
+/* 提示条：全景时是读法提示，切到路径时是示例场景 */
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-height: 44px;
+  margin: 12px 0 10px;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.is-flow .strip {
+  border-color: color-mix(in srgb, var(--flow) 45%, var(--line));
+  background: color-mix(in srgb, var(--flow) 7%, var(--surface));
+}
+.strip-hint { color: var(--muted); }
+.strip-title { flex: 1 1 auto; min-width: 0; font-weight: 600; }
+.strip-dir { color: var(--flow); font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap; }
+.arch .tag-flow.ant-tag,
+.arch .tag-decide.ant-tag {
+  margin: 0;
+  border-color: transparent;
+  font-weight: 600;
+}
+.arch .tag-flow.ant-tag { background: var(--flow); color: var(--surface); }
+.arch .tag-decide.ant-tag { background: var(--decide); color: var(--surface); }
+
+/* 层 */
+.stack { display: flex; flex-direction: column; }
+.arch .block.ant-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: none;
+  color: var(--ink);
+}
+.arch .block-decide.ant-card { border-color: color-mix(in srgb, var(--decide) 50%, var(--line)); }
+
+.band {
+  --label-w: 170px;
+  display: grid;
+  grid-template-columns: var(--label-w) minmax(0, 1fr) 268px;
+  min-height: 80px;
+}
+.band + .band { border-top: 1px solid var(--line); }
+.band-label {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 14px 8px 14px 22px;
+}
+.band-name { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: 0.02em; }
+.band-sub { color: var(--muted); font-size: 12.5px; line-height: 1.5; text-wrap: balance; }
+.band-decide .band-label {
+  background: color-mix(in srgb, var(--decide) 9%, var(--surface));
+  box-shadow: inset 5px 0 0 var(--decide);
+}
+.band-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+}
+.band-note {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 14px 20px 14px 16px;
+  border-left: 1px dashed var(--line);
+}
+.note-title { font-size: 14px; font-weight: 600; line-height: 1.45; }
+.note-text { color: var(--muted); font-size: 12.5px; line-height: 1.6; text-wrap: pretty; }
+.is-flow .band-note {
+  gap: 7px;
+  border-left-style: solid;
+  border-left-color: color-mix(in srgb, var(--flow) 40%, var(--line));
+  background: color-mix(in srgb, var(--flow) 6%, var(--surface));
+}
+.step { display: flex; align-items: flex-start; gap: 10px; }
+.step-num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 12px;
+  background: var(--flow);
+  color: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.step-num.is-dash { border: 1.5px dashed var(--flow); background: transparent; color: var(--flow); }
+.step-text { font-size: 13.5px; line-height: 1.55; text-wrap: pretty; }
+.step-skip .step-text { color: var(--muted); }
+
+/* 共用底座：四层连成一块，左边一条书脊 */
+.base { display: grid; grid-template-columns: 36px minmax(0, 1fr); }
+.base-rail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9em;
+  border: 1px solid var(--line);
+  border-radius: 14px 0 0 14px;
+  background: color-mix(in srgb, var(--ink) 9%, var(--surface));
+  color: var(--muted);
+  font-size: 12.5px;
+  letter-spacing: 0.28em;
+  writing-mode: vertical-rl;
+}
+.base-rail strong { color: var(--ink); font-weight: 700; }
+.arch .base .block.ant-card { border-left: 0; border-radius: 0 14px 14px 0; }
+.base .band { --label-w: 135px; }
+.base .band-label {
+  padding-left: 16px;
+  background: color-mix(in srgb, var(--ink) var(--depth, 3%), var(--surface));
+}
+
+/* 层与层之间的箭头 */
+.gutter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 48px;
+  padding: 4px 12px;
+}
+.flowline { display: inline-flex; align-items: center; gap: 10px; font-size: 12.5px; }
+.flowline b { font-weight: 600; margin-right: 8px; }
+.flowline .txt { color: var(--muted); }
+.flowline.tone-sense { color: var(--sense); }
+.flowline.tone-decide { color: var(--decide); }
+.flowline.tone-plain { color: var(--muted); }
+.varrow { position: relative; flex: none; width: 2px; height: 22px; background: currentColor; }
+.varrow::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  border-style: solid;
+  transform: translateX(-50%);
+}
+.flowline.up .varrow::after { top: -1px; border-width: 0 5px 7px; border-color: transparent transparent currentColor; }
+.flowline.down .varrow::after { bottom: -1px; border-width: 7px 5px 0; border-color: currentColor transparent transparent; }
+
+/* 各层里的零件 */
+.item, .dnode, .tile {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--sunken);
+}
+.item {
+  display: flex;
+  flex: 1 1 180px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 9px 12px;
+}
+.item-name { font-size: 15px; font-weight: 600; line-height: 1.4; }
+.item-sub { color: var(--muted); font-size: 12.5px; line-height: 1.5; text-wrap: pretty; }
+
+/* 入口层：业务同学和运营中心之间一来一回 */
+.dnode {
+  display: flex;
+  flex: 1 1 140px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 14px;
+}
+.dnode-agent {
+  flex: 1.5 1 150px;
+  border-color: color-mix(in srgb, var(--decide) 55%, var(--line));
+  background: color-mix(in srgb, var(--decide) 7%, var(--surface));
+}
+.dnode-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 16px; font-weight: 700; line-height: 1.4; }
+.dnode-sub { color: var(--muted); font-size: 12.5px; line-height: 1.5; text-wrap: pretty; }
+.dlinks {
+  display: flex;
+  flex: 1.2 1 170px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+}
+.dlink { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; text-align: center; }
+.dlink.sense { color: var(--sense); }
+.dlink.decide { color: var(--decide); }
+.harrow { position: relative; height: 2px; margin: 0 8px; background: currentColor; }
+.harrow::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  border-style: solid;
+  transform: translateY(-50%);
+}
+.dlink.sense .harrow::after { left: -7px; border-width: 5px 8px 5px 0; border-color: transparent currentColor transparent transparent; }
+.dlink.decide .harrow::after { right: -7px; border-width: 5px 0 5px 8px; border-color: transparent transparent transparent currentColor; }
+
+/* 业务层：上面一根梁是业务域，下面一排柱子是支撑它的 agent */
+.biz { display: flex; flex-direction: column; min-width: 0; }
+.biz-beam {
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.biz-pillars { display: flex; flex: 1; gap: 6px; padding: 0 8px; }
+.pillar {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 8px 2px 7px;
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+  background: var(--sunken);
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: center;
+}
+.biz-more { max-width: 170px; }
+.biz-more .biz-beam { border: 1px dashed var(--line); background: transparent; color: var(--muted); font-weight: 400; }
+.biz-more .pillar { border-style: dashed; background: transparent; color: var(--muted); }
+
+/* 工具层：一样大小的方块，一个方块一件事 */
+.tile {
+  display: flex;
+  flex: 0 0 100px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 9px 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+.tile .ico { color: var(--muted); }
+.tile-more { border-style: dashed; background: transparent; color: var(--muted); font-weight: 400; }
+
+/* 连接层：每个服务一把锁 */
+.svc { position: relative; flex: 1 1 168px; padding-right: 38px; }
+.svc .ico { position: absolute; top: 50%; right: 11px; color: var(--muted); transform: translateY(-50%); }
+.svc-sep { flex: 0 0 1px; align-self: stretch; margin: 2px; background: var(--line); }
+
+/* 切到路径时：经过的零件描边，没经过的变淡 */
+.item, .dnode, .tile, .pillar, .biz, .biz-beam, .dlink, .flowline {
+  transition: opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.is-flow .dim { opacity: 0.36; }
+.is-flow .hl {
+  border-color: var(--flow);
+  background: color-mix(in srgb, var(--flow) 11%, var(--surface));
+  box-shadow: 0 0 0 1px var(--flow);
+}
+.is-flow .hl .ico { color: var(--flow); }
+.is-flow .biz-on .biz-beam { background: var(--flow); }
+.is-flow .hl-dash {
+  border-color: transparent;
+  box-shadow: none;
+  outline: 2px dashed var(--flow);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .item, .dnode, .tile, .pillar, .biz, .biz-beam, .dlink, .flowline { transition: none; }
+}
+
+/* 知识层四个零件排成整齐的格子 */
+.band-know .band-body { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* “流转与进化”视图的图例：办事这条线实线，沉淀这条线虚线 */
+.strip-legend { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; color: var(--muted); font-size: 12.5px; }
+.strip-legend i { display: inline-block; width: 22px; height: 12px; margin-right: 6px; border-radius: 4px; vertical-align: -1px; }
+.strip-legend .solid i { border: 2px solid var(--flow); }
+.strip-legend .dash i { border: 2px dashed var(--flow); }
+/* 任务从一个 agent 接力到下一个 */
+.mode-trace .pillar.hl + .pillar.hl::before {
+  content: "\2192";
+  position: absolute;
+  top: 50%;
+  left: -12px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--flow);
+  color: var(--surface);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  transform: translateY(-50%);
+}
+
+/* 连接层放不下四个一排时，改成两排；知识层同样改成两排 */
+@media (max-width: 1260px) {
+  .band-know .band-body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .svc { flex-basis: 40%; }
+  .svc-sep { display: none; }
+}
+
+/* 中等宽度：每层的说明挪到零件下面，排成一行；核心数字三个一排 */
+@media (max-width: 1080px) {
+  .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .band { --label-w: 166px; grid-template-columns: var(--label-w) minmax(0, 1fr); }
+  .base .band { --label-w: 131px; }
+  .band-label { grid-row: span 2; }
+  .band-note {
+    grid-column: 2;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 2px 10px;
+    padding: 8px 16px 10px 12px;
+    border-top: 1px dashed var(--line);
+    border-left: 0;
+  }
+  .is-flow .band-note { border-top: 1px solid color-mix(in srgb, var(--flow) 40%, var(--line)); }
+}
+
+/* 窄屏：入口层的两个角色上下排，箭头跟着改成上下方向 */
+@media (max-width: 720px) {
+  .dnode, .dnode-agent, .dlinks { flex: 1 1 100%; }
+  .dlinks { gap: 2px; }
+  .dlink { padding-left: 4px; text-align: left; }
+  .harrow { display: none; }
+  .dlink.sense > span:first-child::before { content: "\2191\00a0"; }
+  .dlink.decide > span:first-child::before { content: "\2193\00a0"; }
+}
+
+/* 手机宽度：每层从上到下一列，核心数字两个一排 */
+@media (max-width: 640px) {
+  .arch { padding-top: 20px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi { padding: 8px 12px 9px; }
+  .arch .kpi .ant-statistic-content { font-size: 20px; }
+  .band, .base .band { grid-template-columns: minmax(0, 1fr); }
+  .band-label, .base .band-label {
+    grid-row: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 2px 10px;
+    padding: 12px 16px 10px;
+  }
+  .band-body { padding: 12px 16px; }
+  .band-note { grid-column: 1; padding: 8px 16px 12px; }
+  .base { grid-template-columns: minmax(0, 1fr); }
+  .base-rail {
+    padding: 6px 16px;
+    border-bottom: 0;
+    border-radius: 14px 14px 0 0;
+    letter-spacing: 0.08em;
+    writing-mode: horizontal-tb;
+  }
+  .arch .base .block.ant-card { border-left: 1px solid var(--line); border-radius: 0 0 14px 14px; }
+  .gutter { justify-content: flex-start; }
+  .seg-more { display: none; }
+  .tile { flex-basis: calc(33.333% - 7px); }
+}
+</style>
+</head>
+<body>
+<div id="root"><p class="load-note">正在加载架构图…</p></div>
+
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.13/dayjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/antd@6.7.1/dist/antd.min.js"></script>
+<script>
+(function () {
+  var root = document.getElementById('root');
+  if (!window.React || !window.ReactDOM || !window.antd) {
+    root.innerHTML = '<p class="load-note">页面用到的组件库没有加载出来。请检查网络后刷新。</p>';
+    return;
+  }
+
+  var h = React.createElement;
+  var ConfigProvider = antd.ConfigProvider;
+  var Card = antd.Card;
+  var Tag = antd.Tag;
+  var Flex = antd.Flex;
+  var Segmented = antd.Segmented;
+  var Statistic = antd.Statistic;
+  var Typography = antd.Typography;
+
+  /* ---------- 内容（全部来自简历：阿里巴巴-盒马，AI & 搜索运营专家） ---------- */
+
+  // 平台上线后的核心数字：[数, 后缀, 说明]
+  var KPIS = [
+    [200, '+', '平台内部用户'],
+    [2000, '', '单日最高对话轮数'],
+    [128, '', 'AI 技能模块'],
+    [10, '', '能力域，覆盖运营全流程'],
+    [85, '%+', '日常重复工作 AI 渗透率'],
+    [85, '%+', '单任务端到端无人干预']
+  ];
+
+  // 每层右侧的一句原则：[标题, 说明]
+  var NOTES = {
+    decide: ['四轨触达', '平台对话、钉钉群 @机器人、qoder_cron 周期巡检、Dashboard 阈值告警，AI 嵌进日常动线。'],
+    biz: ['agent 之间自动协作', '比如 search-expert 诊断完，交给 config-executor 出操作方案。'],
+    know: ['统一业务语义', 'agent 在同一套口径下理解问题、调用工具，运营经验第一次能被复制。'],
+    tool: ['继承已有工具', 'ODPS 取数、搜索后台配置、白盒诊断等原有工具，以技能和连接器形式接入。'],
+    conn: ['写操作先预览', '图文配置先预览再一键落库；审核只把驳回项和待定项交给人复核。'],
+    model: ['架构是手段', '重点在渗透率：日常重复工作 AI 渗透率 85%+，核心场景提效 10～24 倍。']
+  };
+
+  // 业务层：一个业务域由一组 agent 支撑
+  var BUSINESSES = [
+    { id: 'search', name: '搜索质量', agents: [['搜索', '排查'], ['异动', '监控'], ['结果', '测评']] },
+    { id: 'analysis', name: '经营分析', agents: [['一句话', '取数'], ['周报', '月报'], ['笔单价', '归因']] },
+    { id: 'config', name: '配置审核', agents: [['图文', '配置'], ['图文', '审核'], ['评价', '加精']] },
+    { id: 'design', name: '产品设计', agents: [['高保真', '原型'], ['图生', '代码']] }
+  ];
+
+  // 三条示例路径。steps：每层在这条路径里做什么；active：每层里经过的零件；
+  // dashed：其中用虚线描边的零件（“沉淀”这条线）；gutter：业务层和底座之间的箭头
+  var ALL_THE_WAY = ['全程', 'Hermes 按意图路由、按 7 段任务管线编排每一步，出错自愈降级；模型用私有化部署的千问 27B。'];
+  var FLOWS = {
+    sense: {
+      id: 'sense',
+      tone: 'sense',
+      title: '一个高量级搜索词的 UV 突然暴跌，业务怎么第一时间知道',
+      dir: '↑ 自下而上 · 5 步',
+      gutter: [{ dir: 'up', text: '数据和判断结果交给业务域的 agent' }],
+      steps: {
+        conn: [1, 'qoder_cron 定时巡检，从 ODPS 取到高量级词的 UV、无结果率和转化。'],
+        tool: [2, '白盒诊断查 trace 和召回链路，补上这个词召回、排序的细节。'],
+        know: [3, '按异动规则判定 UV 暴跌 ≥40%，再归到召回失效、排序异常、节日退潮、新品上量四类根因之一。'],
+        biz: [4, '搜索质量的异动监控 agent 出诊断报告：哪个词，什么原因，建议怎么改。'],
+        decide: [5, 'Dashboard 阈值告警，同时推到钉钉群，业务同学第一时间看到。'],
+        model: ALL_THE_WAY
+      },
+      active: {
+        decide: ['user', 'hub'],
+        biz: ['search', 'search.1'],
+        know: ['skills'],
+        tool: ['diag'],
+        conn: ['odps'],
+        model: ['hermes', 'llm', 'guard']
+      }
+    },
+    decide: {
+      id: 'decide',
+      tone: 'decide',
+      title: '运营在钉钉群里 @机器人：给一批搜索词配上图文分类',
+      dir: '↓ 自上而下 · 5 步',
+      gutter: [{ dir: 'down', text: 'agent 调用底座去执行' }],
+      steps: {
+        decide: [1, '运营在钉钉群里 @机器人，一句话下指令。'],
+        biz: [2, '意图路由到配置审核的图文配置 agent，拆成召回、预览、落库三步。'],
+        know: [3, '按本体对上搜索词、类目和商品的关系，召回该配的分类。'],
+        tool: [4, '后台配置工具先出预览，确认后一键落库。'],
+        conn: [5, '通过盒马后台写进搜索配置，结果回到钉钉群。'],
+        model: ALL_THE_WAY
+      },
+      active: {
+        decide: ['user', 'hub'],
+        biz: ['config', 'config.0'],
+        know: ['ontology'],
+        tool: ['config'],
+        conn: ['backend', 'collab'],
+        model: ['hermes', 'llm', 'guard']
+      }
+    },
+    // 一次 badcase 排查：agent 接力把事办完（实线），对话和评分沉淀下来（虚线）
+    trace: {
+      id: 'trace',
+      tone: 'sense',
+      title: '一次搜索 badcase 排查：agent 怎么接力，经验怎么沉淀',
+      dir: '↓↑ 先办事，再沉淀 · 4 步',
+      legend: ['办事这条线', '沉淀这条线'],
+      gutter: [
+        { dir: 'down', label: '执行', text: 'agent 调工具，经盒马后台读写' },
+        { dir: 'up', label: '沉淀', text: '反馈和评分回流成知识' }
+      ],
+      steps: {
+        biz: ['1 发生', '有同学在对话里报了一个搜索 badcase：search-expert 诊断完，交给 config-executor 出修复方案。'],
+        tool: ['2 执行', '白盒诊断查 trace 和召回链路定位根因，后台配置出修复方案。'],
+        conn: ['2 执行', '读 trace、写配置都经过盒马后台。'],
+        model: ['3 评分', '任务结束后 eval 自动打分，低分环节触发改进。', 'dash'],
+        know: ['3 沉淀', '对话里的问题和反馈，回流进知识库和记忆。', 'dash'],
+        decide: ['4 进化', '下一个同学问到同类问题，agent 已经懂了：排查从人工 2 小时变成 5 分钟。']
+      },
+      active: {
+        decide: ['user', 'hub'],
+        biz: ['search', 'search.0', 'config', 'config.0'],
+        know: ['kb', 'memory'],
+        tool: ['diag', 'config'],
+        conn: ['backend'],
+        model: ['eval']
+      },
+      dashed: { know: ['kb', 'memory'], model: ['eval'] }
+    }
+  };
+
+  /* ---------- 小工具 ---------- */
+
+  function cls() {
+    var out = [];
+    for (var i = 0; i < arguments.length; i++) {
+      if (arguments[i]) out.push(arguments[i]);
+    }
+    return out.join(' ');
+  }
+
+  // 路径视图里，一个零件是被经过（hl，沉淀这条线再加 hl-dash）还是没经过（dim）
+  function mark(flow, band, id) {
+    if (!flow) return '';
+    if ((flow.active[band] || []).indexOf(id) < 0) return 'dim';
+    var dashed = flow.dashed ? (flow.dashed[band] || []) : [];
+    return dashed.indexOf(id) >= 0 ? 'hl hl-dash' : 'hl';
+  }
+
+  var ICONS = {
+    db: [['ellipse', { cx: 12, cy: 6, rx: 7, ry: 2.8 }], ['path', { d: 'M5 6v12c0 1.55 3.13 2.8 7 2.8s7-1.25 7-2.8V6' }], ['path', { d: 'M5 12c0 1.55 3.13 2.8 7 2.8s7-1.25 7-2.8' }]],
+    sliders: [['path', { d: 'M4 7.5h9.5M18.5 7.5H20M4 16.5h3.5M12.5 16.5H20' }], ['circle', { cx: 16, cy: 7.5, r: 2.4 }], ['circle', { cx: 10, cy: 16.5, r: 2.4 }]],
+    diag: [['circle', { cx: 10.5, cy: 10.5, r: 6.5 }], ['path', { d: 'M15.5 15.5l5 5' }], ['path', { d: 'M6.8 10.8h1.9l1.1-2.3 1.6 4.4 1.1-2.1h1.7' }]],
+    eye: [['path', { d: 'M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z' }], ['circle', { cx: 12, cy: 12, r: 3 }]],
+    star: [['path', { d: 'M12 3.8l2.5 5.1 5.6.8-4.05 3.95.95 5.6L12 16.6l-5 2.65.95-5.6L3.9 9.7l5.6-.8z' }]],
+    chart: [['path', { d: 'M4 4v16h16' }], ['path', { d: 'M8.5 16v-4.5M12.5 16V8M16.5 16v-6' }]],
+    plus: [['path', { d: 'M12 5.5v13M5.5 12h13' }]],
+    lock: [['rect', { x: 5, y: 10.5, width: 14, height: 10, rx: 2.5 }], ['path', { d: 'M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5' }]]
+  };
+
+  function Icon(p) {
+    return h('svg', {
+      className: 'ico', viewBox: '0 0 24 24', width: p.size || 20, height: p.size || 20,
+      fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round',
+      'aria-hidden': 'true'
+    }, ICONS[p.name].map(function (shape, i) {
+      return h(shape[0], Object.assign({ key: i }, shape[1]));
+    }));
+  }
+
+  // 跟随查看者的深浅色：data-theme 优先，其次看系统设置
+  function isDark() {
+    var t = document.documentElement.getAttribute('data-theme');
+    if (t === 'dark') return true;
+    if (t === 'light') return false;
+    return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+
+  function useDark() {
+    var state = React.useState(isDark());
+    var setDark = state[1];
+    React.useEffect(function () {
+      function sync() { setDark(isDark()); }
+      var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+      if (mq && mq.addEventListener) mq.addEventListener('change', sync);
+      var mo = new MutationObserver(sync);
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      return function () {
+        if (mq && mq.removeEventListener) mq.removeEventListener('change', sync);
+        mo.disconnect();
+      };
+    }, []);
+    return state[0];
+  }
+
+  // antd 的主题取页面自己的颜色变量，两边保持一致
+  function readTokens() {
+    var cs = getComputedStyle(document.documentElement);
+    function v(name) { return cs.getPropertyValue(name).trim(); }
+    return { ink: v('--ink'), surface: v('--surface'), line: v('--line'), sense: v('--sense'), font: v('--font-body') };
+  }
+
+  /* ---------- 组件 ---------- */
+
+  function Band(p) {
+    // 一层在一条路径里可以有一步、两步，或者不经过：[标签, 说明, 'dash' | 'skip']
+    var raw = p.flow ? p.flow.steps[p.id] : null;
+    var steps = !raw ? null : (Array.isArray(raw[0]) ? raw : [raw]);
+    var note = NOTES[p.id];
+    return h('section', {
+      className: 'band band-' + p.id,
+      'aria-labelledby': 'layer-' + p.id,
+      style: p.depth ? { '--depth': p.depth } : undefined
+    },
+      h('div', { className: 'band-label' },
+        h('h2', { className: 'band-name', id: 'layer-' + p.id }, p.name),
+        h('div', { className: 'band-sub' }, p.sub)),
+      h('div', { className: 'band-body' }, p.children),
+      steps
+        ? h('div', { className: 'band-note' }, steps.map(function (st, i) {
+            return h('div', { key: i, className: cls('step', st[2] === 'skip' && 'step-skip') },
+              st[0] !== '' ? h('span', { className: cls('step-num', st[2] === 'dash' && 'is-dash') }, st[0]) : null,
+              h('span', { className: 'step-text' }, st[1]));
+          }))
+        : h('div', { className: 'band-note' },
+            h('div', { className: 'note-title' }, note[0]),
+            h('div', { className: 'note-text' }, note[1])));
+  }
+
+  function Item(p) {
+    return h('div', { className: cls('item', p.state), style: p.grow ? { flexGrow: p.grow } : undefined },
+      h('div', { className: cls('item-name', p.mono && 'mono') }, p.name),
+      p.sub ? h('div', { className: 'item-sub' }, p.sub) : null);
+  }
+
+  function Service(p) {
+    return h('div', { className: cls('item', 'svc', p.state) },
+      h('div', { className: 'item-name mono' }, p.name),
+      h('div', { className: 'item-sub' }, p.sub),
+      h(Icon, { name: 'lock', size: 18 }));
+  }
+
+  function Tile(p) {
+    return h('div', { className: cls('tile', p.more && 'tile-more', p.state) },
+      h(Icon, { name: p.icon }),
+      h('span', null, p.name));
+  }
+
+  function Business(p) {
+    var flow = p.flow, biz = p.biz;
+    var list = flow ? (flow.active.biz || []) : [];
+    var on = list.indexOf(biz.id) >= 0;
+    var picked = biz.agents.map(function (_, i) { return list.indexOf(biz.id + '.' + i) >= 0; });
+    var anyPicked = picked.indexOf(true) >= 0;
+    var n = biz.agents.length;
+    return h('div', {
+      className: cls('biz', flow && (on ? 'biz-on' : 'dim')),
+      style: { flex: n + ' 1 ' + (n * 52 + 16) + 'px' }
+    },
+      h('div', { className: 'biz-beam' }, biz.name),
+      h('div', { className: 'biz-pillars' }, biz.agents.map(function (lines, i) {
+        return h('div', { key: i, className: cls('pillar', on && anyPicked && (picked[i] ? 'hl' : 'dim')) },
+          lines.map(function (line, k) { return h('span', { key: k }, line); }));
+      })));
+  }
+
+  function FlowLine(p) {
+    return h('div', { className: cls('flowline', p.dir, 'tone-' + p.tone, p.dim && 'dim') },
+      h('span', { className: 'varrow', 'aria-hidden': 'true' }),
+      h('span', null,
+        p.label ? h('b', null, p.label) : null,
+        h('span', { className: 'txt' }, p.text)));
+  }
+
+  function App() {
+    var dark = useDark();
+    var modeState = React.useState('all');
+    var mode = modeState[0], setMode = modeState[1];
+    var flow = mode === 'all' ? null : FLOWS[mode];
+    var tone = flow ? flow.tone : '';
+    var tk = React.useMemo(readTokens, [dark]);
+    var bare = { body: { padding: 0 } };
+
+    var theme = {
+      algorithm: dark ? antd.theme.darkAlgorithm : antd.theme.defaultAlgorithm,
+      token: {
+        colorPrimary: tk.sense,
+        colorTextBase: tk.ink,
+        colorBgBase: tk.surface,
+        borderRadius: 10,
+        fontFamily: tk.font
+      },
+      components: { Segmented: { trackBg: tk.line, itemSelectedBg: tk.surface } }
+    };
+
+    var gutterBase = (flow ? flow.gutter : [{ dir: 'down', tone: 'plain', text: '所有业务域的 agent 调用同一套底座' }])
+      .map(function (g, i) {
+        return h(FlowLine, { key: i, dir: g.dir, tone: g.tone || tone, label: g.label, text: g.text });
+      });
+
+    return h(ConfigProvider, { theme: theme },
+      h('main', { className: cls('arch', 'mode-' + mode, flow && 'is-flow') },
+
+        h(Flex, { wrap: true, align: 'flex-end', justify: 'space-between', gap: '16px 32px' },
+          h('div', { className: 'head-text' },
+            h(Typography.Title, { level: 1 }, '盒马 AI 运营中心 · 六层架构'),
+            h(Typography.Paragraph, { className: 'lead' },
+              h('span', null, '业务同学在「盒马AI运营中心」和钉钉群里一句话办事，异动和报告由 AI 主动推上来。'),
+              h('span', null, '每个业务域由一组 agent 支撑，所有 agent 共用下面四层底座。'))),
+          h('div', { className: 'modes', role: 'group', 'aria-label': '切换视图' },
+            h(Segmented, {
+              size: 'large',
+              value: mode,
+              onChange: setMode,
+              options: [
+                { value: 'all', label: '全景' },
+                { value: 'sense', label: h('span', null, '感知', h('span', { className: 'seg-more' }, '：异动怎么上来')) },
+                { value: 'decide', label: h('span', null, '决策', h('span', { className: 'seg-more' }, '：指令怎么下去')) },
+                { value: 'trace', label: h('span', null, '流转与进化', h('span', { className: 'seg-more' }, '：越用越懂业务')) }
+              ]
+            }))),
+
+        h('div', { className: 'kpis', role: 'list', 'aria-label': '平台核心数字' },
+          KPIS.map(function (k, i) {
+            return h('div', { key: i, className: 'kpi', role: 'listitem' },
+              h(Statistic, { title: k[2], value: k[0], suffix: k[1] || undefined, groupSeparator: '' }));
+          })),
+
+        h('div', { className: 'strip', 'aria-live': 'polite' },
+          flow
+            ? [
+                h(Tag, { key: 'tag', className: 'tag-flow', variant: 'filled' }, '示例'),
+                h('span', { key: 'title', className: 'strip-title' }, flow.title),
+                flow.legend
+                  ? h('span', { key: 'legend', className: 'strip-legend' },
+                      h('span', { className: 'solid' }, h('i', { 'aria-hidden': 'true' }), flow.legend[0]),
+                      h('span', { className: 'dash' }, h('i', { 'aria-hidden': 'true' }), flow.legend[1]))
+                  : null,
+                h('span', { key: 'dir', className: 'strip-dir' }, flow.dir)
+              ]
+            : h('span', { className: 'strip-hint' }, '切到后面三个视图，看一次异动、一条指令、一次 badcase 排查怎么穿过这六层。')),
+
+        h('div', { className: 'stack' },
+
+          h(Card, { className: 'block block-decide', styles: bare },
+            h(Band, { id: 'decide', name: '入口层', sub: '感知异动，一句话办事', flow: flow },
+              h('div', { className: cls('dnode', mark(flow, 'decide', 'user')) },
+                h('div', { className: 'dnode-name' }, '业务同学'),
+                h('div', { className: 'dnode-sub' }, '产品、运营和品类部门')),
+              h('div', { className: 'dlinks' },
+                h('div', { className: cls('dlink', 'sense', tone === 'decide' && 'dim') },
+                  h('span', null, '主动推送：异动告警、周月报、归因'),
+                  h('span', { className: 'harrow', 'aria-hidden': 'true' })),
+                h('div', { className: cls('dlink', 'decide', tone === 'sense' && 'dim') },
+                  h('span', null, '一句话办事：/ 调技能，@ 引知识库'),
+                  h('span', { className: 'harrow', 'aria-hidden': 'true' }))),
+              h('div', { className: cls('dnode', 'dnode-agent', mark(flow, 'decide', 'hub')) },
+                h('div', { className: 'dnode-name' },
+                  '盒马AI运营中心',
+                  h(Tag, { className: 'tag-decide', variant: 'filled' }, '统一入口')),
+                h('div', { className: 'dnode-sub' }, '线上平台 + 钉钉频道机器人，按意图路由')))),
+
+          h('div', { className: 'gutter' },
+            h(FlowLine, { dir: 'up', tone: 'sense', label: '感知', text: '各业务域的异动、报告、归因结论主动推上来', dim: tone === 'decide' }),
+            h(FlowLine, { dir: 'down', tone: 'decide', label: '决策', text: '按意图路由到对应业务域的 agent', dim: tone === 'sense' })),
+
+          h(Card, { className: 'block', styles: bare },
+            h(Band, { id: 'biz', name: '业务层', sub: '一个业务域，一组 agent', flow: flow },
+              BUSINESSES.map(function (biz) {
+                return h(Business, { key: biz.id, biz: biz, flow: flow });
+              }).concat([
+                h('div', { key: 'more', className: cls('biz', 'biz-more', flow && 'dim'), style: { flex: '1.4 1 84px' } },
+                  h('div', { className: 'biz-beam' }, '业务专题'),
+                  h('div', { className: 'biz-pillars' },
+                    h('div', { className: 'pillar' }, h('span', null, '单量预测'), h('span', null, '流量图谱'))))
+              ]))),
+
+          h('div', { className: 'gutter' }, gutterBase),
+
+          h('div', { className: 'base' },
+            h('div', { className: 'base-rail' },
+              h('strong', null, '共用底座'),
+              h('span', null, '技能打包，跨团队复制')),
+            h(Card, { className: 'block', styles: bare },
+
+              h(Band, { id: 'know', name: '知识层', sub: '沉淀业务知识', depth: '3%', flow: flow },
+                h(Item, { name: '本体', sub: '业务对象、指标口径和它们的关系', state: mark(flow, 'know', 'ontology') }),
+                h(Item, { name: '知识库', sub: '本地图谱 RAG · 图谱 + 关键词混合检索 · 约 7000 条', state: mark(flow, 'know', 'kb') }),
+                h(Item, { name: 'Skills', sub: '128 个技能模块，覆盖 10 大能力域', state: mark(flow, 'know', 'skills') }),
+                h(Item, { name: '跨 session 记忆', sub: '对话里的问题和反馈回流，越用越懂业务', state: mark(flow, 'know', 'memory') })),
+
+              h(Band, { id: 'tool', name: '工具层', sub: '接入已有业务工具', depth: '5%', flow: flow },
+                h(Tile, { icon: 'db', name: '一句话取数', state: mark(flow, 'tool', 'sql') }),
+                h(Tile, { icon: 'sliders', name: '后台配置', state: mark(flow, 'tool', 'config') }),
+                h(Tile, { icon: 'diag', name: '白盒诊断', state: mark(flow, 'tool', 'diag') }),
+                h(Tile, { icon: 'eye', name: '识图审核', state: mark(flow, 'tool', 'vision') }),
+                h(Tile, { icon: 'star', name: 'LLM 打分', state: mark(flow, 'tool', 'judge') }),
+                h(Tile, { icon: 'chart', name: '出图成稿', state: mark(flow, 'tool', 'chart') }),
+                h(Tile, { icon: 'plus', name: '更多技能', more: true, state: flow && 'dim' })),
+
+              h(Band, { id: 'conn', name: '连接层', sub: '打通数据和系统', depth: '7%', flow: flow },
+                h(Service, { name: 'ODPS', sub: 'MaxCompute 数仓，取数和归因的数据源', state: mark(flow, 'conn', 'odps') }),
+                h(Service, { name: '盒马后台', sub: '搜索后台的同义词、图文、类目', state: mark(flow, 'conn', 'backend') }),
+                h(Service, { name: '协同平台', sub: '钉钉、语雀、Hippo，连同 MCP 打通', state: mark(flow, 'conn', 'collab') }),
+                h('span', { className: 'svc-sep', 'aria-hidden': 'true' }),
+                h(Service, { name: '浏览器自动化', sub: '复用登录态 · iPhone 镜像巡检', state: mark(flow, 'conn', 'browser') })),
+
+              h(Band, { id: 'model', name: '框架层', sub: 'Agent 框架与私有模型', depth: '9%', flow: flow },
+                h(Item, { name: 'Hermes 多 Agent 框架', mono: true, grow: 2, sub: '基于 Claude Code 源码改造 · 三层角色注册 · 意图路由 · 7 段任务管线', state: mark(flow, 'model', 'hermes') }),
+                h(Item, { name: '千问 27B 私有化部署', grow: 1.5, sub: '跑在 RTX PRO 6000 上，稳定性强、安全性高、成本可控', state: mark(flow, 'model', 'llm') }),
+                h(Item, { name: '护栏与自愈', sub: '渐进信任护栏 · 自愈降级', state: mark(flow, 'model', 'guard') }),
+                h(Item, { name: 'eval 闭环', mono: true, sub: '每次任务后自动评分 · 追踪质量趋势', state: mark(flow, 'model', 'eval') })))))));
+  }
+
+  ReactDOM.createRoot(root).render(h(App));
+})();
+</script>
+</body>
+</html>
